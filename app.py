@@ -9,11 +9,22 @@ st.set_page_config(
     layout="wide"
 )
 
+def normalize_columns(frame: pd.DataFrame) -> pd.DataFrame:
+    frame = frame.copy()
+    frame.columns = (
+        frame.columns.astype(str)
+        .str.replace("\ufeff", "", regex=False)
+        .str.strip()
+        .str.lower()
+        .str.replace(" ", "_", regex=False)
+    )
+    return frame
+
 @st.cache_data
 def load_data():
     transactions = pd.read_csv("data/mobile_accessories_transactions.csv")
     catalogue = pd.read_csv("data/mobile_accessories_product_catalogue.csv")
-    return transactions, catalogue
+    return normalize_columns(transactions), normalize_columns(catalogue)
 
 try:
     df, products = load_data()
@@ -28,7 +39,10 @@ required_columns = {
 }
 missing_columns = required_columns - set(df.columns)
 if missing_columns:
-    st.error(f"Transactions CSV is missing columns: {', '.join(sorted(missing_columns))}")
+    st.error(
+        f"Transactions CSV is missing columns: {', '.join(sorted(missing_columns))}. "
+        f"Found columns: {', '.join(df.columns)}"
+    )
     st.stop()
 
 df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
@@ -48,7 +62,7 @@ def make_basket(data):
 revenue = df["sales"].sum()
 orders = df["basket_id"].nunique()
 customers = df["customer_id"].nunique()
-product_count = products["product_id"].nunique()
+product_count = products["product_id"].nunique() if "product_id" in products.columns else len(products)
 
 st.sidebar.title("📱 Project Navigation")
 page = st.sidebar.radio(
@@ -82,12 +96,12 @@ if page == "Dashboard":
         fig = px.bar(top, x="quantity", y="product_name", orientation="h",
                      title="Top 10 Most Purchased Products")
         fig.update_layout(yaxis={"categoryorder": "total ascending"})
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, use_container_width=True)
     with col2:
         category = df.groupby("category")["sales"].sum().reset_index()
         fig = px.pie(category, names="category", values="sales",
                      title="Category-wise Revenue", hole=0.4)
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, use_container_width=True)
 
     st.subheader("Monthly Revenue Trend")
     monthly = df.dropna(subset=["timestamp"]).copy()
@@ -95,7 +109,7 @@ if page == "Dashboard":
     monthly_sales = monthly.groupby("month")["sales"].sum().reset_index()
     fig = px.line(monthly_sales, x="month", y="sales", markers=True,
                   title="Monthly Revenue")
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, use_container_width=True)
 
 elif page == "Product Recommendation":
     st.header("🎯 Product Recommendation System")
@@ -106,7 +120,7 @@ elif page == "Product Recommendation":
         basket = make_basket(df)
         selected_baskets = basket.index[basket[selected]]
         recommendations = (
-            basket.loc[selected_baskets].sum().drop(selected)
+            basket.loc[selected_baskets].sum().drop(selected, errors="ignore")
             .sort_values(ascending=False).head(10)
         )
         result = recommendations[recommendations > 0].rename_axis(
@@ -117,10 +131,10 @@ elif page == "Product Recommendation":
             st.warning("No related products found for this product.")
         else:
             st.success("Recommendations generated!")
-            st.dataframe(result, width="stretch", hide_index=True)
+            st.dataframe(result, use_container_width=True, hide_index=True)
             fig = px.bar(result, x="Common Baskets", y="Recommended Product",
                          orientation="h", title="Frequently Purchased Together")
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(fig, use_container_width=True)
 
 elif page in ["Apriori Algorithm", "FP-Growth Algorithm"]:
     st.header("🔗 " + page)
@@ -141,13 +155,13 @@ elif page in ["Apriori Algorithm", "FP-Growth Algorithm"]:
             display["itemsets"] = display["itemsets"].apply(lambda x: ", ".join(sorted(x)))
             st.subheader("Frequent Itemsets")
             st.dataframe(display.sort_values("support", ascending=False),
-                         width="stretch", hide_index=True)
+                         use_container_width=True, hide_index=True)
 
             try:
                 rules = association_rules(
                     frequent, metric="confidence", min_threshold=confidence
                 )
-            except ValueError:
+            except Exception:
                 rules = pd.DataFrame()
 
             if rules.empty:
@@ -159,7 +173,7 @@ elif page in ["Apriori Algorithm", "FP-Growth Algorithm"]:
                 st.dataframe(
                     rules[["antecedents", "consequents", "support", "confidence", "lift"]]
                     .sort_values("lift", ascending=False),
-                    width="stretch",
+                    use_container_width=True,
                     hide_index=True
                 )
 
@@ -170,17 +184,17 @@ elif page == "Sales Analysis":
         sales = df.groupby("product_name")["sales"].sum().nlargest(10).reset_index()
         fig = px.bar(sales, x="sales", y="product_name", orientation="h",
                      title="Top 10 Products by Revenue")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, use_container_width=True)
     with col2:
         customer_sales = df.groupby("customer_id")["sales"].sum().nlargest(10).reset_index()
         fig = px.bar(customer_sales, x="customer_id", y="sales",
                      title="Top 10 Customers by Revenue")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, use_container_width=True)
 
     st.subheader("Category-wise Sales")
     category_sales = df.groupby("category")["sales"].sum().reset_index()
     st.dataframe(category_sales.sort_values("sales", ascending=False),
-                 width="stretch", hide_index=True)
+                 use_container_width=True, hide_index=True)
 
 elif page == "Product Catalogue":
     st.header("📦 Product Catalogue")
@@ -190,22 +204,22 @@ elif page == "Product Catalogue":
     filtered = products if selected_category == "All" else products[
         products["category"] == selected_category
     ]
-    st.dataframe(filtered, width="stretch", hide_index=True)
+    st.dataframe(filtered, use_container_width=True, hide_index=True)
     st.metric("Available Products", len(filtered))
 
 elif page == "Data Quality":
     st.header("🧹 Data Quality Report")
     st.subheader("Missing Values")
     missing = df.isnull().sum().rename_axis("Column").reset_index(name="Missing Values")
-    st.dataframe(missing, width="stretch", hide_index=True)
+    st.dataframe(missing, use_container_width=True, hide_index=True)
     c1, c2, c3 = st.columns(3)
     c1.metric("Duplicate Rows", int(df.duplicated().sum()))
     c2.metric("Total Records", len(df))
     c3.metric("Unique Products", df["product_name"].nunique())
     st.subheader("Transaction Dataset")
-    st.dataframe(df.head(20), width="stretch", hide_index=True)
+    st.dataframe(df.head(20), use_container_width=True, hide_index=True)
     st.subheader("Product Catalogue")
-    st.dataframe(products, width="stretch", hide_index=True)
+    st.dataframe(products, use_container_width=True, hide_index=True)
 
 st.divider()
 st.caption("BS Data Science | Mobile Accessories Product Recommendation System")
