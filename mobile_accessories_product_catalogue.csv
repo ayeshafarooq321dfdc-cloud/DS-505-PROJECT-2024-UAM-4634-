@@ -1,0 +1,51 @@
+product_id,product_name,category,price_pkr
+P001,Budget Android Phone,Mobile Phones,22000
+P002,Midrange Android Phone,Mobile Phones,48000
+P003,Premium Android Phone,Mobile Phones,125000
+P004,Feature Phone,Mobile Phones,6500
+P005,Gaming Smartphone,Mobile Phones,95000
+P006,Silicone Phone Cover,Phone Covers,450
+P007,Leather Phone Cover,Phone Covers,1200
+P008,Clear Phone Cover,Phone Covers,350
+P009,Shockproof Phone Cover,Phone Covers,850
+P010,Designer Phone Cover,Phone Covers,1500
+P011,Fast Charger 20W,Chargers,1800
+P012,Fast Charger 33W,Chargers,2800
+P013,USB-C Charger,Chargers,1400
+P014,Wireless Charger,Chargers,5500
+P015,Car Charger,Chargers,1100
+P016,Wired Earphones,Audio,650
+P017,Bluetooth Earbuds,Audio,4200
+P018,Neckband Earphones,Audio,2600
+P019,Over-Ear Headphones,Audio,6500
+P020,Gaming Headset,Audio,7800
+P021,USB-C Cable,Cables,350
+P022,Lightning Cable,Cables,500
+P023,Braided Charging Cable,Cables,650
+P024,Micro USB Cable,Cables,250
+P025,3-in-1 Charging Cable,Cables,800
+P026,Power Bank 10000mAh,Power Banks,3800
+P027,Power Bank 20000mAh,Power Banks,6200
+P028,Mini Power Bank,Power Banks,2900
+P029,Wireless Power Bank,Power Banks,8500
+P030,Tempered Glass Protector,Screen Protection,300
+P031,Privacy Screen Protector,Screen Protection,650
+P032,Camera Lens Protector,Screen Protection,400
+P033,Full Glue Screen Protector,Screen Protection,550
+P034,Matte Screen Protector,Screen Protection,450
+P035,Car Phone Holder,Mobile Holders,950
+P036,Desk Phone Stand,Mobile Holders,700
+P037,Flexible Phone Holder,Mobile Holders,550
+P038,Bike Phone Mount,Mobile Holders,1800
+P039,Ring Phone Holder,Mobile Holders,250
+P040,32GB Memory Card,Storage,900
+P041,64GB Memory Card,Storage,1400
+P042,128GB Memory Card,Storage,2300
+P043,USB OTG Adapter,Adapters,350
+P044,Type-C OTG Adapter,Adapters,450
+P045,Bluetooth Speaker,Audio,5200
+P046,Smart Watch,Wearables,8500
+P047,Fitness Band,Wearables,4200
+P048,Selfie Stick,Photography,1100
+P049,Mini Tripod,Photography,850
+P050,Phone Cleaning Kit,Cleaning Accessories,300
